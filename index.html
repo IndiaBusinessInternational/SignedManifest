@@ -261,6 +261,7 @@
         .badge-ibi{background:#00c5ff;color:#000;}
         .badge-mystore{background:#22b8a0;color:#000;}
         .badge-indiamart{background:#e8912d;color:#000;}
+        .badge-bazaarin{background:#8b5cf6;color:#fff;}
         .badge-other{background:#6b7280;color:#fff;}
 
         .field-label{display:block;font-size:10px;font-weight:700;color:var(--accent);
@@ -448,7 +449,7 @@
 <nav class="top-nav">
     <span class="version-pill" id="versionPill" onclick="onVersionTap()"
           title="IBI Signed Manifest" role="button" tabindex="0"
-          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();onVersionTap();}">v9.10</span>
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();onVersionTap();}">v9.11</span>
     <div class="toggle-row">
         <span class="toggle-icon" id="themeIcon">&#9728;&#65039;</span>
         <label class="switch" title="Toggle dark / light mode">
@@ -611,6 +612,7 @@
                         <option>IBI Website</option>
                         <option>MyStore.in</option>
                         <option>IndiaMart</option>
+                        <option>Bazaar.in</option>
                         <option>Other</option>
                     </select>
                 </div>
@@ -1843,6 +1845,9 @@ function detectPlatform(text){
     if(/\bibi\d{6,}\b/.test(t)) return "IBI Website";
     if(/my\s*store/.test(t)) return "MyStore.in";
     if(/india\s*mart/.test(t)) return "IndiaMart";
+    /* v9.11: Bazaar.in ships by Delhivery too; its order numbers look like L26-PA332623Z-DW0720.
+       Full name only: a bare "Bazaar" (Amazon Bazaar) is not Bazaar.in. */
+    if(/bazaar\.in\b/.test(t) || /\bl\d{2}-pa[a-z0-9]{4,}/.test(t)) return "Bazaar.in";
 
     // Amazon: keyword or order-ID pattern DDD-DDDDDDD-DDDDDDD
     if(/amazon|atspl/.test(t) || /\b\d{3}-\d{7}-\d{7}\b/.test(text)) return "Amazon";
@@ -1907,6 +1912,13 @@ function countOrders(text, platform){
         return Math.max(1, sub, awb, size);
     }
 
+    /* v9.11: Bazaar.in rows carry one order number and one Delhivery AWB each. */
+    if(platform==="Bazaar.in"){
+        const ids=(text.match(/\bL\d{2}-PA[A-Z0-9]{4,}/gi)||[]).length;
+        const nos=(text.match(/\b\d{11,16}\b/g)||[]).length;
+        return Math.max(1,ids,nos);
+    }
+
     /* v9.9: one JM or IBI order id per row; ST Courier numbers are 11 digits, so AWB length alone misses them. */
     if(platform==="JioMart" || platform==="IBI Website"){
         const ids=(text.match(/\b(?:jm[0-9a-f]{16,}|ibi\d{6,})\b/gi)||[]).length;
@@ -1946,7 +1958,7 @@ function extractDate(text){
 }
 
 /* ---------- OCR pipeline ---------- */
-const PLATFORMS = ["Amazon","Flipkart","Shopsy","Meesho","ShopClues","JioMart","IBI Website","MyStore.in","IndiaMart","Other"];
+const PLATFORMS = ["Amazon","Flipkart","Shopsy","Meesho","ShopClues","JioMart","IBI Website","MyStore.in","IndiaMart","Bazaar.in","Other"];
 
 /* ========== AI EXTRACTORS (Gemini / OpenAI / Claude / DeepSeek) — browser-side ========== */
 
@@ -2162,6 +2174,7 @@ function setPlatformBadge(p){
         "IBI Website":["badge-ibi","\uD83C\uDF10 IBI Website"],
         "MyStore.in":["badge-mystore","\uD83C\uDFEA MyStore.in"],
         IndiaMart:["badge-indiamart","\uD83C\uDFED IndiaMart"],
+        "Bazaar.in":["badge-bazaarin","\uD83D\uDECD\uFE0F Bazaar.in"],
         Other:["badge-other","\uD83D\uDCC4 Unknown"]
     };
     const [cls,label]=map[p]||map.Other;

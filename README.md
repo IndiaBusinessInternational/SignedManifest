@@ -1,4 +1,6 @@
-# IBI Signed Manifest v9.10
+# IBI Signed Manifest v9.11
+
+v9.11 (14 Dec 2026): Bazaar.in manifests are recognised (before the Delhivery/Meesho rule) and can be chosen; not Amazon Bazaar. Drive script: paste Code.gs v9.11.
 
 v9.10 (6 Nov 2026): MyStore.in and IndiaMart manifests are recognised and can be chosen.
 
